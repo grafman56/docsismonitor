@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-import time, asyncio
+import os, asyncio
 from prometheus_client import start_http_server, Gauge
 from pysnmp.hlapi.asyncio import *
 from ipaddress import ip_address
 
-# Define your targets
-CMTS_HOSTS = ["10.0.0.11", "10.0.0.12"]  # cBR-8s, Casa, etc.
-COMMUNITY = "monitoring"
+# Targets and community come from the environment so nothing sensitive is in the repo:
+#   export CMTS_HOSTS=10.0.0.11,10.0.0.12
+#   export SNMP_COMMUNITY=your_ro_community
+CMTS_HOSTS = [h.strip() for h in os.environ.get("CMTS_HOSTS", "10.0.0.11,10.0.0.12").split(",") if h.strip()]
+COMMUNITY = os.environ.get("SNMP_COMMUNITY", "public")
 
 # Replace with your DOCSIS/CMTS MIB OIDs
 OIDS = {
